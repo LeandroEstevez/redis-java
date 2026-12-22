@@ -19,18 +19,15 @@ public class Main {
       // Since the tester restarts your program quite often, setting SO_REUSEADDR
       // ensures that we don't run into 'Address already in use' errors
       serverSocket.setReuseAddress(true);
-      // Wait for connection from client.
-      clientSocket = serverSocket.accept();
 
-      OutputStream output = clientSocket.getOutputStream();
-      InputStream input = clientSocket.getInputStream();
+      while (true) {
+        // Wait for connection from client.
+        clientSocket = serverSocket.accept();
 
-      byte[] buffer = new byte[1024];
-      int bytesRead;
+        Socket finalClientSocket = clientSocket;
+        Thread thread = new Thread(() -> handleConnection(finalClientSocket));
 
-      while ((bytesRead = input.read(buffer)) != -1) {
-        output.write("+PONG\r\n".getBytes(StandardCharsets.UTF_8));
-        output.flush();
+        thread.start();
       }
 
     } catch (IOException e) {
@@ -43,6 +40,19 @@ public class Main {
       } catch (IOException e) {
         System.out.println("IOException: " + e.getMessage());
       }
+    }
+  }
+
+  public static void handleConnection(Socket clientSocket) throws IOException {
+    OutputStream output = clientSocket.getOutputStream();
+    InputStream input = clientSocket.getInputStream();
+
+    byte[] buffer = new byte[1024];
+    int bytesRead;
+
+    while ((bytesRead = input.read(buffer)) != -1) {
+      output.write("+PONG\r\n".getBytes(StandardCharsets.UTF_8));
+      output.flush();
     }
   }
 }
