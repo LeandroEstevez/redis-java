@@ -23,7 +23,7 @@ public class Main {
 
       OutputStream output = clientSocket.getOutputStream();
 
-      output.write("+PONG\r\n ".getBytes(StandardCharsets.UTF_8));
+      output.write("+PONG\r\n".getBytes(StandardCharsets.UTF_8));
       output.flush();
 
     } catch (IOException e) {
