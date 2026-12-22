@@ -21,10 +21,12 @@ public class Main {
       // Wait for connection from client.
       clientSocket = serverSocket.accept();
 
-      OutputStream output = clientSocket.getOutputStream();
+      while (true) {
+        OutputStream output = clientSocket.getOutputStream();
 
-      output.write("+PONG\r\n".getBytes(StandardCharsets.UTF_8));
-      output.flush();
+        output.write("+PONG\r\n".getBytes(StandardCharsets.UTF_8));
+        output.flush();
+      }
 
     } catch (IOException e) {
       System.out.println("IOException: " + e.getMessage());
