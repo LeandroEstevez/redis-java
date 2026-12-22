@@ -1,4 +1,5 @@
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.ServerSocket;
 import java.net.Socket;
@@ -21,9 +22,11 @@ public class Main {
       // Wait for connection from client.
       clientSocket = serverSocket.accept();
 
-      while (true) {
-        OutputStream output = clientSocket.getOutputStream();
+      OutputStream output = clientSocket.getOutputStream();
+      InputStream input = clientSocket.getInputStream();
 
+      int data;
+      while ((data = input.read()) != -1) {
         output.write("+PONG\r\n".getBytes(StandardCharsets.UTF_8));
         output.flush();
       }
