@@ -25,7 +25,13 @@ public class Main {
         clientSocket = serverSocket.accept();
 
         Socket finalClientSocket = clientSocket;
-        Thread thread = new Thread(() -> handleConnection(finalClientSocket));
+        Thread thread = new Thread(() -> {
+            try {
+                handleConnection(finalClientSocket);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        });
 
         thread.start();
       }
