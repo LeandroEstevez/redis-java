@@ -25,8 +25,10 @@ public class Main {
       OutputStream output = clientSocket.getOutputStream();
       InputStream input = clientSocket.getInputStream();
 
-      int data;
-      while ((data = input.read()) != -1) {
+      byte[] buffer = new byte[1024];
+      int bytesRead;
+
+      while ((bytesRead = input.read(buffer)) != -1) {
         output.write("+PONG\r\n".getBytes(StandardCharsets.UTF_8));
         output.flush();
       }
