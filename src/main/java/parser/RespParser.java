@@ -28,27 +28,7 @@ public class RespParser {
         }
     }
 
-    public Deque<Byte> getQueue() {
-        return queue;
-    }
-
-    public boolean isParsingInProgress() {
-        return parsingInProgress;
-    }
-
     public RespArray getRespArray() {
         return respArray;
-    }
-
-    public void setQueue(Deque<Byte> queue) {
-        this.queue = queue;
-    }
-
-    public void setParsingInProgress(boolean parsingInProgress) {
-        this.parsingInProgress = parsingInProgress;
-    }
-
-    public void setRespArray(RespArray respArray) {
-        this.respArray = respArray;
     }
 }

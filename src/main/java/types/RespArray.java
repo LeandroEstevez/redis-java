@@ -69,6 +69,10 @@ public class RespArray {
             this.lastByte = newByte;
         }
 
+        for (int i = 0; i < this.arr.size(); i++) {
+            System.out.print(this.arr);
+        }
+
         return this.currentSize == this.length;
     }
 

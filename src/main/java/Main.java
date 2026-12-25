@@ -89,6 +89,7 @@ public class Main {
 
         output.write(resultBytesArr);
         output.flush();
+        parser = new RespParser();
       }
     }
   }
