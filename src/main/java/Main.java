@@ -65,6 +65,7 @@ public class Main {
     int bytesRead;
 
     while ((bytesRead = input.read(buffer)) != -1) {
+      System.out.println("Parsing");
       finishedParsing = parser.parse(buffer, bytesRead);
 
       if (finishedParsing) {
