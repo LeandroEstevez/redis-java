@@ -3,6 +3,7 @@ package executor;
 import types.BulkString;
 import types.SimpleString;
 import utils.ByteArrayKey;
+import utils.ByteArrayValue;
 import utils.RespResult;
 
 import java.net.Socket;
@@ -23,13 +24,18 @@ public class Commands {
     }
 
     public static RespResult set(List<BulkString> input) {
+        RespResult simpleString = new SimpleString("OK");
         BulkString key = input.get(0);
         BulkString value = input.get(1);
+        BulkString expiry = null;
 
-        RespResult simpleString = new SimpleString("OK");
+        if (input.size() > 3) {
+            expiry = input.get(3);
+        }
 
         ByteArrayKey map_key = new ByteArrayKey(key.getRawArr());
-        Store.store.put(map_key, value.getRawArr());
+        ByteArrayValue map_value = new ByteArrayValue(value.getRawArr(), expiry);
+        Store.store.put(map_key, map_value);
 
         return simpleString;
     }
@@ -40,8 +46,13 @@ public class Commands {
         RespResult bulkString;
 
         if (Store.store.containsKey(map_key)) {
-            byte[] value = Store.store.get(map_key);
-            bulkString = new BulkString(value);
+            ByteArrayValue value = Store.store.get(map_key);
+
+            if (value.getExpire() && System.currentTimeMillis() >= value.getExpiresAt()) {
+                bulkString = new BulkString(null);
+            } else {
+                bulkString = new BulkString(value.getData());
+            }
         } else {
             bulkString = new BulkString(null);
         }
