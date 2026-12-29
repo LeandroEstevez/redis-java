@@ -2,6 +2,8 @@ import executor.Executor;
 import parser.RespParser;
 import types.BulkString;
 import types.SimpleString;
+import utils.ByteArrayKey;
+import utils.RespResult;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -9,8 +11,11 @@ import java.io.OutputStream;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
 
 public class Main {
+
   public static void main(String[] args){
     // You can use print statements as follows for debugging, they'll be visible when running tests.
     System.out.println("Logs from your program will appear here!");
@@ -59,7 +64,7 @@ public class Main {
     InputStream input = clientSocket.getInputStream();
     RespParser parser = new RespParser();
     Executor executor = new Executor();
-    boolean finishedParsing = false;
+    boolean finishedParsing;
 
     byte[] buffer = new byte[1024];
     int bytesRead;
@@ -74,18 +79,10 @@ public class Main {
         System.out.println("Executing Command");
 
         executor.setRespArray(parser.getRespArray());
-        String[] resultArr = executor.execute();
-        byte[] resultBytesArr;
+        RespResult respResult = executor.execute();
+        byte[] resultBytesArr = respResult.serialize();
 
-        System.out.println("String result: " + resultArr[1]);
-
-        if (resultArr[0] == "$") {
-          BulkString resultBulkString = new BulkString();
-          resultBytesArr = resultBulkString.serialize(resultArr[1]);
-        } else {
-          SimpleString resultSimpleString = new SimpleString();
-          resultBytesArr = resultSimpleString.serialize(resultArr[1]);
-        }
+        System.out.println("Command Finished");
 
         output.write(resultBytesArr);
         output.flush();

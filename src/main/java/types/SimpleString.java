@@ -1,18 +1,29 @@
 package types;
 
+import utils.RespResult;
+
 import java.util.ArrayList;
 import java.util.List;
 
-public class SimpleString {
+public class SimpleString implements RespResult {
+    private String data;
 
-    public byte[] serialize(String data) {
+    public SimpleString(String data) {
+        this.data = data;
+    }
+
+    public SimpleString() {
+    }
+
+    @Override
+    public byte[] serialize() {
         List<Byte> result = new ArrayList<>();
         byte b = '+';
         Byte bt = b;
         result.add(bt);
 
-        for (int i = 0; i < data.length(); i++) {
-            b = (byte) data.charAt(i);
+        for (int i = 0; i < this.data.length(); i++) {
+            b = (byte) this.data.charAt(i);
             bt = b;
             result.add(bt);
         }
@@ -33,5 +44,13 @@ public class SimpleString {
         }
 
         return arrResult;
+    }
+
+    public String getData() {
+        return data;
+    }
+
+    public void setData(String data) {
+        this.data = data;
     }
 }
