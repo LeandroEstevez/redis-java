@@ -58,5 +58,8 @@ public class Executor {
         this.commandFunctions.put("GET", (input) -> {
             return Commands.get(input);
         });
+        this.commandFunctions.put("RPUSH", (input) -> {
+            return Commands.rpush(input);
+        });
     }
 }

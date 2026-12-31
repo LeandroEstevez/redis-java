@@ -1,12 +1,13 @@
 package executor;
 
 import types.BulkString;
+import types.RespInteger;
 import types.SimpleString;
 import utils.ByteArrayKey;
 import utils.ByteArrayValue;
 import utils.RespResult;
 
-import java.net.Socket;
+import java.util.ArrayList;
 import java.util.List;
 
 public class Commands {
@@ -35,7 +36,7 @@ public class Commands {
 
         ByteArrayKey map_key = new ByteArrayKey(key.getRawArr());
         ByteArrayValue map_value = new ByteArrayValue(value.getRawArr(), expiry);
-        Store.store.put(map_key, map_value);
+        Store.set_store.put(map_key, map_value);
 
         return simpleString;
     }
@@ -45,8 +46,8 @@ public class Commands {
         ByteArrayKey map_key = new ByteArrayKey(key.getRawArr());
         RespResult bulkString;
 
-        if (Store.store.containsKey(map_key)) {
-            ByteArrayValue value = Store.store.get(map_key);
+        if (Store.set_store.containsKey(map_key)) {
+            ByteArrayValue value = Store.set_store.get(map_key);
 
             if (value.getExpire() && System.currentTimeMillis() >= value.getExpiresAt()) {
                 bulkString = new BulkString(null);
@@ -56,6 +57,33 @@ public class Commands {
         } else {
             bulkString = new BulkString(null);
         }
+
+        return bulkString;
+    }
+
+    public static RespResult rpush(List<BulkString> input) {
+        RespResult bulkString;
+        ByteArrayValue map_value;
+        BulkString bulkStringValue;
+
+        BulkString key = input.get(0);
+        ByteArrayKey map_key = new ByteArrayKey(key.getRawArr());
+        List<ByteArrayValue> values = new ArrayList<>();
+
+        for (int i = 1; i < input.size(); i++) {
+            bulkStringValue = input.get(i);
+            map_value = new ByteArrayValue(bulkStringValue.getRawArr(), null);
+            values.add(map_value);
+        }
+
+        if (Store.list_store.containsKey(map_key)) {
+            Store.list_store.get(map_key).addAll(values);
+        } else {
+            Store.list_store.put(map_key, values);
+        }
+
+        int listLength = Store.list_store.get(map_key).size();
+        bulkString = new RespInteger(listLength);
 
         return bulkString;
     }

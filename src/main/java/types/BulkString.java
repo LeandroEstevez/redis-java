@@ -23,9 +23,6 @@ public class BulkString implements RespResult {
     public BulkString(byte[] data) {
         if (data == null) {
             this.nullBulk = true;
-
-
-
         } else {
             this.arr = new ArrayList<>();
 
