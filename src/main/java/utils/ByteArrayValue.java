@@ -14,7 +14,7 @@ public class ByteArrayValue {
         if (expiry != null) {
             this.expire = true;
 
-            byte[] byteArr = expiry.getRawArr();
+            byte[] byteArr = expiry.getRawByteArr();
 
             String expiryStr = "";
 

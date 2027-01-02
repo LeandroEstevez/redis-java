@@ -1,22 +1,27 @@
 package types;
 
 import enums.ArrayParsingStatus;
+import utils.RespResult;
 
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 
-public class RespArray {
-    private List<BulkString> arr;
+public class RespArray implements RespResult {
+    private List<BulkString> bulkStringList;
     private int currentSize = 0;
     private int length = 0;
     private String lengthStr = "";
-    private Byte lastByte = null;
+    private boolean forParsing = false;
     private ArrayParsingStatus status = ArrayParsingStatus.TYPE;
 
-    public RespArray() {
-        this.arr = new ArrayList<>();
-        this.arr.add(new BulkString());
+    public RespArray(boolean forParsing) {
+        this.bulkStringList = new ArrayList<>();
+
+        if (forParsing) {
+            this.forParsing = true;
+            this.bulkStringList.add(new BulkString());
+        }
     }
 
     public boolean parseArray(Deque<Byte> queue) {
@@ -48,8 +53,8 @@ public class RespArray {
                     System.out.print((char) poppedByte.byteValue());
                 }
             } else if (this.status == ArrayParsingStatus.ELEMENT) {
-                int last_index = this.arr.size() - 1;
-                BulkString currentBulkString = this.arr.get(last_index);
+                int last_index = this.bulkStringList.size() - 1;
+                BulkString currentBulkString = this.bulkStringList.get(last_index);
 
                 boolean done = currentBulkString.parseBulkString(queue);
 
@@ -58,42 +63,108 @@ public class RespArray {
 
                     if (this.currentSize != this.length) {
                         BulkString newBulkString = new BulkString();
-                        this.arr.add(newBulkString);
+                        this.bulkStringList.add(newBulkString);
                     } else {
                         this.status = ArrayParsingStatus.DONE;
                         return true;
                     }
                 }
             }
-
-            this.lastByte = newByte;
         }
 
-        for (int i = 0; i < this.arr.size(); i++) {
-            System.out.print(this.arr);
+        for (int i = 0; i < this.bulkStringList.size(); i++) {
+            System.out.print(this.bulkStringList);
         }
 
         return this.currentSize == this.length;
     }
 
-    public byte[] serializeRespArray() {
-        return new byte['0'];
+    public List<BulkString> getBulkStringList() {
+        return bulkStringList;
     }
 
-    public List<BulkString> getArr() {
-        return arr;
+    public void addBulkString(BulkString bulkString) {
+        this.getBulkStringList().add(bulkString);
+        this.length += 1;
     }
 
     @Override
     public String toString() {
-        String toStr = "RespArray size: " + this.arr.size() + "\n";
+        String toStr = "RespArray size: " + this.bulkStringList.size() + "\n";
 
-        for (int i = 0; i < this.arr.size(); i++) {
-            BulkString bulkString = this.arr.get(i);
-            toStr += "bulkString size: " + bulkString.getArr().size() + "\n";
+        for (int i = 0; i < this.bulkStringList.size(); i++) {
+            BulkString bulkString = this.bulkStringList.get(i);
+            toStr += "bulkString size: " + bulkString.getByteList().size() + "\n";
         }
 
         return toStr;
+    }
+
+    @Override
+    public byte[] serialize() {
+        List<Byte> result = new ArrayList<>();
+        // Serialize type
+        byte b = '*';
+        Byte bt = b;
+        result.add(bt);
+
+        if (this.length == 0) {
+            String lengthStr = "0";
+
+            for (int i = 0; i < lengthStr.length(); i++) {
+                b = (byte) lengthStr.charAt(i);
+                bt = b;
+                result.add(bt);
+            }
+
+            // Serialize terminator
+            b = (byte) '\r';
+            bt = b;
+            result.add(bt);
+
+            b = (byte) '\n';
+            bt = b;
+            result.add(bt);
+
+        } else {
+            // Serialize length of data
+            int length = this.bulkStringList.size();
+            String lengthStr = String.valueOf(length);
+
+            for (int i = 0; i < lengthStr.length(); i++) {
+                b = (byte) lengthStr.charAt(i);
+                bt = b;
+                result.add(bt);
+            }
+
+            // Serialize terminator
+            b = (byte) '\r';
+            bt = b;
+            result.add(bt);
+
+            b = (byte) '\n';
+            bt = b;
+            result.add(bt);
+
+            // Serialize the bulk strings
+            for (int i = 0; i < this.bulkStringList.size(); i++) {
+                byte[] byteArr = this.bulkStringList.get(i).serialize();
+
+                for (int j = 0; j < byteArr.length; j++) {
+                    result.add(byteArr[j]);
+                }
+            }
+        }
+
+        // Place everything in a byte array
+        int length = result.size();
+        byte[] arrResult = new byte[length];
+
+        for (int i = 0; i < result.size(); i++) {
+            arrResult[i] = result.get(i).byteValue();
+        }
+
+        return arrResult;
     }
 }
 

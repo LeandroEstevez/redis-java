@@ -10,9 +10,6 @@ import java.util.function.Function;
 public class Executor {
 
     private RespArray respArray;
-    private Set<String> commandsKeywordSet = new HashSet<>(
-            Set.of("PING", "ECHO", "GET", "SET")
-    );
     Map<String, Function<List<BulkString>, RespResult>> commandFunctions = new HashMap<>();
 
     public Executor(RespArray respArray) {
@@ -25,14 +22,14 @@ public class Executor {
     }
 
     public RespResult execute() {
-        List<BulkString> respArr = this.respArray.getArr();
+        List<BulkString> respArr = this.respArray.getBulkStringList();
         String commandStr;
 
         BulkString bulkString = respArr.get(0);
         String asciiValue = bulkString.getStringValue();
         String upperAsciiValue = asciiValue.toUpperCase(Locale.ROOT);
         commandStr = upperAsciiValue;
-        List<BulkString> args = args = respArr.subList(1, respArr.size());
+        List<BulkString> args = respArr.subList(1, respArr.size());
 
         if (commandStr.equals("PING")) {
             return this.commandFunctions.get(commandStr).apply(null);
@@ -60,6 +57,9 @@ public class Executor {
         });
         this.commandFunctions.put("RPUSH", (input) -> {
             return Commands.rpush(input);
+        });
+        this.commandFunctions.put("LRANGE", (input) -> {
+            return Commands.lrange(input);
         });
     }
 }

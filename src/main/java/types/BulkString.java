@@ -8,7 +8,7 @@ import java.util.Deque;
 import java.util.List;
 
 public class BulkString implements RespResult {
-    private List<Byte> arr;
+    private List<Byte> byteList;
     private int currentSize = 0;
     private int length = 0;
     private String lengthStr = "";
@@ -17,18 +17,18 @@ public class BulkString implements RespResult {
     private boolean nullBulk = false;
 
     public BulkString() {
-        this.arr = new ArrayList<>();
+        this.byteList = new ArrayList<>();
     }
 
     public BulkString(byte[] data) {
         if (data == null) {
             this.nullBulk = true;
         } else {
-            this.arr = new ArrayList<>();
+            this.byteList = new ArrayList<>();
 
             for (int i = 0; i < data.length; i++) {
                 Byte bt = data[i];
-                this.arr.add(bt);
+                this.byteList.add(bt);
             }
         }
     }
@@ -68,7 +68,7 @@ public class BulkString implements RespResult {
             } else if (this.status == BulkStringParsingStatus.DATA) {
                 poppedByte = queue.pop();
                 System.out.print((char) poppedByte.byteValue());
-                this.arr.add(poppedByte);
+                this.byteList.add(poppedByte);
                 this.currentSize += 1;
 
                 if (this.currentSize == this.length) {
@@ -101,7 +101,7 @@ public class BulkString implements RespResult {
             }
         } else {
             // Serialize length of data
-            int length = this.arr.size();
+            int length = this.byteList.size();
             String lengthStr = String.valueOf(length);
 
             for (int i = 0; i < lengthStr.length(); i++) {
@@ -120,7 +120,7 @@ public class BulkString implements RespResult {
             result.add(bt);
 
             // Add data
-            result.addAll(this.arr);
+            result.addAll(this.byteList);
         }
 
         // Serialize final terminator
@@ -146,23 +146,29 @@ public class BulkString implements RespResult {
     public String getStringValue() {
         String str = "";
 
-        for (int i = 0; i < this.arr.size(); i++) {
-            Byte bt = this.arr.get(i);
+        for (int i = 0; i < this.byteList.size(); i++) {
+            Byte bt = this.byteList.get(i);
             str += (char) bt.byteValue();
         }
 
         return str;
     }
 
-    public List<Byte> getArr() {
-        return arr;
+    public int getIntegerValue() {
+        String integerStr = this.getStringValue();
+
+        return Integer.valueOf(integerStr);
     }
 
-    public byte[] getRawArr() {
-        byte[] rawArr = new byte[this.arr.size()];
+    public List<Byte> getByteList() {
+        return byteList;
+    }
 
-        for (int i = 0; i < this.arr.size(); i++) {
-            rawArr[i] = this.arr.get(i).byteValue();
+    public byte[] getRawByteArr() {
+        byte[] rawArr = new byte[this.byteList.size()];
+
+        for (int i = 0; i < this.byteList.size(); i++) {
+            rawArr[i] = this.byteList.get(i).byteValue();
         }
 
         return rawArr;

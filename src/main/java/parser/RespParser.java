@@ -12,7 +12,7 @@ public class RespParser {
 
     public RespParser() {
         this.queue = new ArrayDeque<>(1024);
-        this.respArray = new RespArray();
+        this.respArray = new RespArray(true);
     }
 
     public boolean parse(byte[] buffer, int bytesRead) {
